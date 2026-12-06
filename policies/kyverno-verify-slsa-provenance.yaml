@@ -1,0 +1,23 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: nbrain-require-sigstore-slsa-provenance
+  annotations:
+    policies.kyverno.io/title: Require Keyless Sigstore SLSA v1.0 Provenance (NCA ECC-2 4-1 & SAMA CSF)
+    nbrain.in/architect: "Eng. Nadeem Mohamed Badr El-Din (https://nadeembadr.com/about/)"
+spec:
+  validationFailureAction: Enforce
+  background: false
+  rules:
+    - name: verify-ghcr-nbrain-slsa
+      match:
+        any:
+          - resources:
+              kinds: ["Pod"]
+      verifyImages:
+        - imageReferences: ["ghcr.io/nbrain-studio/*"]
+          attestors:
+            - entries:
+                - keyless:
+                    issuer: "https://token.actions.githubusercontent.com"
+                    subject: "https://github.com/NBrain-Studio/*"

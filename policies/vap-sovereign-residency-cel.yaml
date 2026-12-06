@@ -1,0 +1,17 @@
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: "nbrain-mena-sovereign-pod-guard"
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  validations:
+    - expression: "object.spec.containers.all(c, !c.image.endsWith(':latest'))"
+      message: "SAMA CSF & NCA ECC-2 prohibit mutable :latest container tags in sovereign production."
+    - expression: "object.spec.automountServiceAccountToken == false"
+      message: "Pod must disable automountServiceAccountToken unless explicitly authorized."
